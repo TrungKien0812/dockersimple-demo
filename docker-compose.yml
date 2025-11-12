@@ -1,0 +1,35 @@
+
+
+services:
+  # Dịch vụ 1: Database (PostgreSQL) - Vẫn giữ nguyên
+  db:
+    image: postgres:14-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydatabase
+    expose:
+      - '5432'
+    volumes:
+      # Volume để lưu trữ dữ liệu
+      - pg_data:/var/lib/postgresql/data
+
+  # Dịch vụ 2: Backend (Ứng dụng FastAPI)
+  api: # Đổi tên dịch vụ thành 'api'
+    build: . # Yêu cầu Docker xây dựng image từ Dockerfile trong thư mục hiện tại
+    depends_on:
+      - db
+    ports:
+      # Ánh xạ port 80 (của Uvicorn bên trong container) ra port 8000 trên máy tính của bạn
+      - '8000:80'
+    environment:
+      # Biến môi trường cho FastAPI kết nối tới database
+      POSTGRES_HOST: db # Tên dịch vụ database trong Docker Network
+      POSTGRES_DB: mydatabase
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+
+# Định nghĩa Volume
+volumes:
+  pg_data:
